@@ -1,20 +1,294 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content [fullscreen]="true" class="main-content" [scrollY]="false">
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+  <div class="ambient-bg">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
   </div>
+
+  <div class="page-layout">
+
+    <!-- ===== KOLOM KIRI: MAP (desktop) / FULL (mobile) ===== -->
+    <div class="map-column">
+
+      <!-- Header hanya di atas map kolom kiri -->
+      <div class="app-header">
+        <div class="app-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div class="app-name-block">
+          <span class="app-name">GeoPatrol</span>
+          <span class="app-sub">Sistem Pengiriman</span>
+        </div>
+        <div class="header-status" [class.active]="latitude !== 0">
+          <div class="status-pulse" [class.pulsing]="statusStep === 'locating'"></div>
+          <span>{{ stepLabel }}</span>
+        </div>
+
+          <button class="logout-btn" (click)="konfirmasiLogout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+      </div>
+
+      <!-- MAP — pakai capacitor-google-map WAJIB untuk native Android -->
+      <div class="map-wrapper" #mapSection>
+        <capacitor-google-map #mapEl id="geopatrol-map" class="map-el">
+        </capacitor-google-map>
+
+        <div class="map-fade-bottom"></div>
+
+        <div class="coord-badge" [class.has-location]="latitude !== 0">
+          <div class="coord-dot" [class.pulse]="statusStep === 'locating'"></div>
+          <span>{{ latitude | number:'1.5-5' }}</span>
+          <span class="coord-sep">·</span>
+          <span>{{ longitude | number:'1.5-5' }}</span>
+        </div>
+
+        <button class="gps-fab" (click)="ambilLokasi()" [disabled]="statusStep === 'locating'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <line x1="12" y1="2" x2="12" y2="6"/>
+            <line x1="12" y1="18" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="6" y2="12"/>
+            <line x1="18" y1="12" x2="22" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+    </div><!-- end map-column -->
+
+    <!-- ===== KOLOM KANAN: FORM ===== -->
+    <div class="form-column">
+
+      <!-- Status Stepper -->
+      <div class="status-strip">
+        <div class="step" [class.done]="isStepDone('locating')" [class.active]="statusStep === 'locating'">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <line x1="12" y1="2" x2="12" y2="6"/>
+              <line x1="12" y1="18" x2="12" y2="22"/>
+              <line x1="2" y1="12" x2="6" y2="12"/>
+              <line x1="18" y1="12" x2="22" y2="12"/>
+            </svg>
+          </div>
+          <span>GPS</span>
+        </div>
+        <div class="step-line" [class.done]="isStepDone('scanning')"></div>
+
+        <div class="step" [class.done]="isStepDone('scanning')" [class.active]="statusStep === 'scanning'">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="6" height="6"/>
+              <rect x="15" y="3" width="6" height="6"/>
+              <rect x="3" y="15" width="6" height="6"/>
+              <path d="M15 15h2v2h-2zM19 15h2M15 19h2M19 19h2"/>
+            </svg>
+          </div>
+          <span>Resi</span>
+        </div>
+        <div class="step-line" [class.done]="isStepDone('photo')"></div>
+
+        <div class="step" [class.done]="isStepDone('photo')" [class.active]="statusStep === 'photo'">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <span>Foto</span>
+        </div>
+        <div class="step-line" [class.done]="statusStep === 'done'"></div>
+
+        <div class="step" [class.done]="statusStep === 'done'" [class.active]="statusStep === 'uploading'">
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <span>Kirim</span>
+        </div>
+      </div>
+
+      <!-- RESI CARD -->
+      <div class="card" [class.card-complete]="noResi.length >= 6">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2"/>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+            </svg>
+          </div>
+          <div class="card-title-block">
+            <h3>Nomor Resi</h3>
+            <p>Scan barcode atau input manual</p>
+          </div>
+          <div class="card-status-dot" *ngIf="noResi.length >= 6"></div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M3 5h18M3 9h18M3 13h11"/>
+            </svg>
+            <input
+              [(ngModel)]="noResi"
+              placeholder="JNE1234567890..."
+              class="resi-input"
+              [class.valid]="noResi.length >= 6"
+            />
+            <button *ngIf="noResi" class="clear-btn" (click)="noResi = ''">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </div>
+          <button class="scan-btn" (click)="scanBarcode()" [disabled]="statusStep === 'scanning'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+            </svg>
+            <span>{{ statusStep === 'scanning' ? 'Scanning...' : 'Scan' }}</span>
+          </button>
+        </div>
+
+        <div class="resi-preview" *ngIf="noResi.length >= 6">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span>{{ noResi }}</span>
+        </div>
+      </div>
+
+      <!-- FOTO CARD -->
+      <div class="card" [class.card-complete]="capturedImage">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <div class="card-title-block">
+            <h3>Foto Bukti</h3>
+            <p>Dokumentasi pengiriman paket</p>
+          </div>
+          <div class="card-status-dot" *ngIf="capturedImage"></div>
+        </div>
+
+        <div class="photo-zone" (click)="ambilFoto()" [class.has-photo]="capturedImage">
+          <img *ngIf="capturedImage" [src]="capturedImage" alt="Bukti pengiriman" />
+          <div class="photo-placeholder" *ngIf="!capturedImage">
+            <div class="camera-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </div>
+            <p>Ketuk untuk kamera</p>
+            <span>JPG · Maks 5MB</span>
+          </div>
+          <button class="retake-btn" *ngIf="capturedImage" (click)="ambilFoto(); $event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            Ambil Ulang
+          </button>
+        </div>
+      </div>
+
+      <!-- ZONA INFO -->
+      <div class="zona-info" *ngIf="latitude !== 0">
+        <div class="zona-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <div>
+            <strong>Zona Target</strong>
+            <span>{{ getDistance(latitude, longitude, -6.80428, 108.52353) | number:'1.0-0' }} m dari target</span>
+          </div>
+        </div>
+        <div class="zona-badge"
+          [class.in-range]="getDistance(latitude, longitude, -6.80428, 108.52353) <= 100">
+          {{ getDistance(latitude, longitude, -6.80428, 108.52353) <= 100 ? 'Dalam Zona ✓' : 'Di Luar Zona' }}
+        </div>
+      </div>
+
+      <!-- Spacer agar konten tidak tertutup bottom bar -->
+      <div class="scroll-spacer"></div>
+
+    </div><!-- end form-column -->
+
+  </div><!-- end page-layout -->
+
 </ion-content>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" *ngIf="statusStep === 'done'" [@fadeIn]>
+  <div class="success-card">
+    <div class="success-icon-wrap">
+      <div class="success-ring"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <h2>Pengiriman Berhasil!</h2>
+    <p>Laporan telah dikirim dan tercatat dalam sistem</p>
+    <div class="success-resi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="7" width="20" height="14" rx="2"/>
+      </svg>
+      {{ noResi }}
+    </div>
+    <button class="new-delivery-btn" (click)="resetForm()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Pengiriman Baru
+    </button>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar" *ngIf="statusStep !== 'done'">
+  <div class="submit-readiness">
+    <div class="readiness-item" [class.ready]="latitude !== 0">
+      <div class="r-dot"></div><span>GPS</span>
+    </div>
+    <div class="readiness-item" [class.ready]="noResi.length >= 6">
+      <div class="r-dot"></div><span>Resi</span>
+    </div>
+    <div class="readiness-item" [class.ready]="capturedImage">
+      <div class="r-dot"></div><span>Foto</span>
+    </div>
+    <div class="readiness-item"
+      [class.ready]="getDistance(latitude, longitude, -6.80428, 108.52353) <= 100 && latitude !== 0">
+      <div class="r-dot"></div><span>Zona</span>
+    </div>
+  </div>
+
+  <button
+    class="submit-btn"
+    (click)="prosesPengiriman()"
+    [disabled]="isLoading"
+    [class.loading]="statusStep === 'uploading'"
+    [class.ready-to-send]="isFormReady()">
+    <span class="btn-spinner" *ngIf="statusStep === 'uploading'"></span>
+    <svg *ngIf="statusStep !== 'uploading'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="22" y1="2" x2="11" y2="13"/>
+      <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+    </svg>
+    <span>{{ statusStep === 'uploading' ? 'Mengunggah...' : 'Kirim Laporan' }}</span>
+  </button>
+</div>

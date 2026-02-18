@@ -1,0 +1,115 @@
+<ion-content [fullscreen]="true" class="register-content">
+
+  <!-- AMBIENT BG -->
+  <div class="ambient-bg">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <div class="register-wrap">
+
+    <!-- LOGO & BRAND -->
+    <div class="brand-section">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">GeoPatrol</h1>
+      <p class="brand-sub">Daftar Akun Baru</p>
+    </div>
+
+    <!-- CARD REGISTER -->
+    <div class="auth-card">
+      <div class="card-top">
+        <h2>Buat Akun Anda</h2>
+        <p>Password dienkripsi dengan Bcrypt sebelum disimpan</p>
+      </div>
+
+      <!-- USERNAME -->
+      <div class="field-group">
+        <label class="field-label">USERNAME</label>
+        <div class="input-wrap">
+          <input
+            class="auth-input"
+            type="text"
+            name="username"
+            [(ngModel)]="username"
+            placeholder="Buat username Anda..."
+            autocomplete="username"
+          />
+        </div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="field-group">
+        <label class="field-label">PASSWORD</label>
+        <div class="input-wrap">
+          <input
+            class="auth-input"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Buat password Anda..."
+            autocomplete="new-password"
+          />
+          <button type="button" class="toggle-pw" (click)="showPassword = !showPassword">
+            👁
+          </button>
+        </div>
+      </div>
+
+      <!-- KONFIRMASI PASSWORD -->
+      <div class="field-group">
+        <label class="field-label">KONFIRMASI PASSWORD</label>
+        <div class="input-wrap">
+          <input
+            class="auth-input"
+            [type]="showConfirm ? 'text' : 'password'"
+            name="confirmPassword"
+            [(ngModel)]="confirmPassword"
+            placeholder="Ulangi password Anda..."
+            autocomplete="new-password"
+            [class.input-error]="confirmPassword && confirmPassword !== password"
+            [class.input-valid]="confirmPassword && confirmPassword === password"
+          />
+          <button type="button" class="toggle-pw" (click)="showConfirm = !showConfirm">
+            👁
+          </button>
+        </div>
+
+        <p class="field-hint error" *ngIf="confirmPassword && confirmPassword !== password">
+          Password tidak cocok
+        </p>
+        <p class="field-hint success" *ngIf="confirmPassword && confirmPassword === password">
+          Password cocok ✓
+        </p>
+      </div>
+
+      <!-- BUTTON -->
+      <button
+        type="button"
+        class="submit-btn"
+        (click)="register()"
+        [disabled]="isLoading || !!(confirmPassword && confirmPassword !== password)">
+        {{ isLoading ? 'Mendaftarkan...' : 'DAFTAR SEKARANG' }}
+      </button>
+
+      <div class="divider">
+        <span></span>
+        <p>atau</p>
+        <span></span>
+      </div>
+
+      <button class="ghost-btn" routerLink="/login" type="button">
+        Sudah punya akun? Login di sini
+      </button>
+    </div>
+
+    <p class="footer-note">GeoPatrol · Sistem Pengiriman Terverifikasi</p>
+
+  </div>
+
+</ion-content>

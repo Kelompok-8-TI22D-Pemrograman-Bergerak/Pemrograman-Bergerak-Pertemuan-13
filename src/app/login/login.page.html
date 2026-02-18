@@ -1,0 +1,120 @@
+<ion-content [fullscreen]="true" class="login-content">
+
+  <!-- AMBIENT BG -->
+  <div class="ambient-bg">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
+
+  <div class="login-wrap">
+
+    <!-- LOGO & BRAND -->
+    <div class="brand-section">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">GeoPatrol</h1>
+      <p class="brand-sub">Sistem Pengiriman</p>
+    </div>
+
+    <!-- CARD LOGIN -->
+    <div class="auth-card">
+      <div class="card-top">
+        <h2>Selamat Datang!</h2>
+        <p>Masukkan kredensial Anda untuk melanjutkan</p>
+      </div>
+
+      <!-- USERNAME -->
+      <div class="field-group">
+        <label class="field-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          USERNAME
+        </label>
+        <div class="input-wrap">
+          <input
+            class="auth-input"
+            type="text"
+            placeholder="Masukkan username..."
+            [(ngModel)]="username"
+            autocomplete="username"
+          />
+        </div>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="field-group">
+        <label class="field-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          PASSWORD
+        </label>
+        <div class="input-wrap">
+          <input
+            class="auth-input"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Masukkan password..."
+            [(ngModel)]="password"
+            autocomplete="current-password"
+          />
+          <button class="toggle-pw" (click)="showPassword = !showPassword">
+            <svg *ngIf="!showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg *ngIf="showPassword" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TOMBOL LOGIN -->
+      <button
+        class="submit-btn"
+        (click)="login()"
+        [disabled]="isLoading"
+        [class.loading]="isLoading">
+        <span class="btn-spinner" *ngIf="isLoading"></span>
+        <svg *ngIf="!isLoading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"/>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        <span>{{ isLoading ? 'Memverifikasi...' : 'MASUK' }}</span>
+      </button>
+
+      <!-- DIVIDER -->
+      <div class="divider">
+        <span></span>
+        <p>atau</p>
+        <span></span>
+      </div>
+
+      <!-- LINK REGISTER -->
+      <button class="ghost-btn" routerLink="/register">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+        Belum punya akun? Daftar di sini
+      </button>
+    </div>
+
+    <!-- FOOTER -->
+    <p class="footer-note">GeoPatrol · Sistem Pengiriman Terverifikasi</p>
+
+  </div>
+
+</ion-content>

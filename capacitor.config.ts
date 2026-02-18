@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'geo-patrol',
+  appId: 'com.starkgeopatrol.app',
+  appName: 'GeoPatrol',
   webDir: 'www'
 };
 

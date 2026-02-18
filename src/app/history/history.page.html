@@ -1,0 +1,17 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title>Riwayat Pengiriman</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-card *ngFor="let item of laporanList">
+    <ion-card-content>
+      <p><strong>No Resi:</strong> {{ item.no_resi }}</p>
+      <p><strong>Status:</strong> {{ item.status }}</p>
+      <p><strong>Koordinat:</strong> {{ item.latitude }}, {{ item.longitude }}</p>
+      <img [src]="'http://localhost:3000/' + item.foto_path"
+           style="width:100%;border-radius:8px;" />
+    </ion-card-content>
+  </ion-card>
+</ion-content>

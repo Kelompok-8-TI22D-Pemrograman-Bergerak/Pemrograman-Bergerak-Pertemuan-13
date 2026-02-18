@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GeoPatrol</string>
+    <string name="title_activity_main">GeoPatrol</string>
+    <string name="package_name">com.starkgeopatrol.app</string>
+    <string name="custom_url_scheme">com.starkgeopatrol.app</string>
+</resources>
